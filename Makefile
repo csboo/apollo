@@ -61,7 +61,7 @@ strict-check: check check-all clippy clippy-all fmt-check
 
 bundle: prepare-assets
 	rm -r ${dist_p} ${dx_c_p} || echo "deleting cache, would bloat otherwise"
-	dx bundle --debug-symbols=false --verbose --out-dir ${dist_p} ${profile-arg} ${dx-args}
+	dx bundle --verbose --out-dir ${dist_p} ${profile-arg} ${dx-args}
 
 	# rename `server` to include app name and optional extension
 	mv ${dist_p}/server ${dist_p}/apollo-server${bin_ext} || echo "same file, not moving"
