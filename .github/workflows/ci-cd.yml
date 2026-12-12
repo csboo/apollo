@@ -40,7 +40,7 @@ jobs:
 
       - name: install dx deps
         if: contains(matrix.os, 'ubuntu')
-        uses: awalsh128/cache-apt-pkgs-action@latest
+        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
         with:
           packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev lld musl-tools # don't wanna branch for musl
           version: latest # could be anything
