@@ -78,6 +78,7 @@ server-build:
 clean:
 	rm .*-apollo-sid.cookie || echo 'no sid-cookies to delete'
 	rm apollo-state.cbor.encrypted || echo 'no default state-save to delete'
+	rm assets/tailwind.css || echo 'no generated tailwind styles exists'
 	cargo clean
 
 help list:
