@@ -17,10 +17,10 @@ jobs:
     permissions:
       issues: write # required for peter-evans/create-issue-from-file
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Typo Checker
-        uses: crate-ci/typos@v1.46.0
+        uses: crate-ci/typos@v1.52.2
 
       - name: Link Checker
         id: lychee
