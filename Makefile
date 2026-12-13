@@ -26,11 +26,11 @@ prepare-assets:
 	test -e assets/tailwind.css || touch assets/tailwind.css 
 
 serve:
-	# NOTE: consider disabling `--hot-patch` if it doesn't work
-	APOLLO_EVENT_TITLE=${EVENT_TITLE} dx serve --hot-patch ${dx-args}
+	# NOTE: although quite unstable, you can experiment with adding `--hot-patch` if desired
+	APOLLO_EVENT_TITLE=${EVENT_TITLE} dx serve ${dx-args}
 
 serve-no-state:
-	APOLLO_EVENT_TITLE=${EVENT_TITLE} dx serve --hot-patch --web
+	APOLLO_EVENT_TITLE=${EVENT_TITLE} dx serve --web
 
 check: prepare-assets
 	cargo check --all-targets
@@ -61,7 +61,7 @@ strict-check: check check-all clippy clippy-all fmt-check
 
 bundle: prepare-assets
 	rm -r ${dist_p} ${dx_c_p} || echo "deleting cache, would bloat otherwise"
-	dx bundle --debug-symbols=false --verbose --out-dir ${dist_p} ${profile-arg} ${dx-args}
+	dx bundle --verbose --out-dir ${dist_p} ${profile-arg} ${dx-args}
 
 	# rename `server` to include app name and optional extension
 	mv ${dist_p}/server ${dist_p}/apollo-server${bin_ext} || echo "same file, not moving"
@@ -76,7 +76,8 @@ server-build:
 	cp target/x86_64-unknown-linux-gnu/release/apollo apollo-server-x64-linux-gnu
 
 clean:
-	rm .user-*-apollo-sid.cookie | echo 'no sid-cookies to delete'
+	rm .*-apollo-sid.cookie || echo 'no sid-cookies to delete'
+	rm apollo-state.cbor.encrypted || echo 'no default state-save to delete'
 	cargo clean
 
 help list:

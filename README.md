@@ -3,7 +3,7 @@
 ## Description
 
 `Apollo` is a web-app, that helps with hackathon management.
-It's easy to set up as a host and just as intuitive to use a contestant as well.
+It's easy to set up as a host and just as intuitive to use as a contestant as well.
 
 ## Deployment process
 
@@ -18,7 +18,7 @@ And it's ready to take contestants, the hackathon can finally start!
 1. Contestants join the event.
 2. They submit their solutions
    - if it's correct, they get their points.
-   - if it's incorrect, `apollo` reject the solution, obviously
+   - if it's incorrect, `apollo` rejects the solution, obviously
 3. Everyone can see the standings in real-time.
 
 ## Features
@@ -32,6 +32,7 @@ And it's ready to take contestants, the hackathon can finally start!
 ## Security
 
 - We use [`Argon2`] for password-hashing.
+- Puzzle solutions are also stored as [`Argon2`] hashes (not raw plaintext).
 - State saving is encrypted with [`chacha20poly1305`] (based on [this great guide])
 
 > [!note]

@@ -21,26 +21,28 @@ jobs:
         include:
           - { os: "macos-latest", target: "aarch64-apple-darwin" }
           - { os: "ubuntu-latest", target: "x86_64-unknown-linux-gnu" }
+          - { os: "ubuntu-latest", target: "x86_64-unknown-linux-musl" }
           - { os: "ubuntu-24.04-arm", target: "aarch64-unknown-linux-gnu" }
+          - { os: "ubuntu-24.04-arm", target: "aarch64-unknown-linux-musl" }
           - { os: "windows-latest", target: "x86_64-pc-windows-msvc" }
 
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: swatinem/rust-cache@v2
         with:
           cache-on-failure: true
-      - uses: davidlattimore/wild-action@latest
+      # - uses: davidlattimore/wild-action@latest
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-hack,dioxus-cli
 
       - name: install dx deps
         if: contains(matrix.os, 'ubuntu')
-        uses: awalsh128/cache-apt-pkgs-action@latest
+        uses: awalsh128/cache-apt-pkgs-action@v2.0.4
         with:
-          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev lld
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev lld musl-tools # don't wanna branch for musl
           version: latest # could be anything
 
       - name: install rust target
@@ -90,7 +92,7 @@ jobs:
         run: tree release-artifacts # beautiful!
 
       - name: Create a GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           # draft: true
           generate_release_notes: true
@@ -108,7 +110,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download prebuilt artifacts
         uses: actions/download-artifact@v8
         with:
@@ -129,7 +131,7 @@ jobs:
           git tag --force tip && git push --force origin tag tip
 
       - name: Update the draft tip release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: Tip Build
           tag_name: tip
