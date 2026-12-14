@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 #[cfg(feature = "server")]
 use {
     super::logic::*,
-    argon2::PasswordVerifier,
+    argon2::{Argon2, PasswordVerifier},
     dioxus::fullstack::{Cookie, TypedHeader},
     uuid::Uuid,
     zeroize::Zeroize,
@@ -133,7 +133,7 @@ pub async fn admin_auth_state(mut password: String) -> Result<String, HttpError>
     let hashed_key = check_admin_pwd()?;
 
     let mut verify_hash = vec![0u8; 32];
-    argon2::Argon2::default()
+    Argon2::default()
         .hash_password_into(password.as_bytes(), &*SALT, &mut verify_hash)
         .inspect_err(|e| error!("nem sikerült azonosítani a jelszót: {e}"))
         .or_internal_server_error("nem sikerült azonosítani a jelszót")?;
@@ -159,7 +159,7 @@ pub async fn set_passwd(init_password: String, mut password: String) -> Result<S
         .or_forbidden("már be van állítva a mesterjelszó")?;
 
     let mut hashed_key = vec![0u8; 32];
-    argon2::Argon2::default() // NOTE: using `hash_password_into` as password will be used as crypto key for state saving
+    Argon2::default() // NOTE: using `hash_password_into` as password will be used as crypto key for state saving
         .hash_password_into(password.as_bytes(), &*SALT, &mut hashed_key)
         .inspect_err(|e| error!("nem sikerült hasítani a jelszót: {e}"))
         .or_internal_server_error("nem sikerült hasítani a jelszót")?;
@@ -185,7 +185,7 @@ pub async fn set_passwd(init_password: String, mut password: String) -> Result<S
 #[post("/api/set_solution")]
 pub async fn set_solution(
     mut puzzle_solutions: PuzzleSolutions,
-    mut password: String,
+    password: String,
 ) -> Result<String, HttpError> {
     // submitting as admin
     admin_auth_state(password).await?;
@@ -248,7 +248,7 @@ pub async fn submit_solution(
         let parsed_hash = argon2::PasswordHash::new(&puzzle.solution)
             .inspect_err(|e| error!("nem sikerült elemezni a tárolt feladatmegoldást: {e}"))
             .or_internal_server_error("nem sikerült ellenőrizni a feladatmegoldást")?;
-        match argon2::Argon2::default().verify_password(solution.as_bytes(), &parsed_hash) {
+        match Argon2::default().verify_password(solution.as_bytes(), &parsed_hash) {
             Ok(()) => true,
             Err(argon2::password_hash::Error::PasswordInvalid) => false,
             Err(e) => {

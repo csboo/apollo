@@ -33,8 +33,8 @@ pub(super) fn check_admin_pwd() -> Result<&'static Vec<u8>, HttpError> {
 }
 
 pub(super) fn hash_puzzle_solution(raw_solution: &str) -> Result<PuzzleSolutionHash, HttpError> {
-    use argon2::PasswordHasher;
-    argon2::Argon2::default()
+    use argon2::{Argon2, PasswordHasher};
+    Argon2::default()
         .hash_password(raw_solution.as_bytes())
         .map(|h| h.to_string())
         .inspect_err(|e| error!("nem sikerült hasítani egy feladatmegoldást: {e}"))
