@@ -6,6 +6,7 @@ use {
     super::logic::*,
     argon2::{Argon2, PasswordVerifier},
     dioxus::fullstack::{Cookie, TypedHeader},
+    subtle::ConstantTimeEq,
     uuid::Uuid,
     zeroize::Zeroize,
 };
@@ -139,7 +140,7 @@ pub async fn admin_auth_state(mut password: String) -> Result<String, HttpError>
         .or_internal_server_error("nem sikerült azonosítani a jelszót")?;
     password.zeroize();
 
-    let pwd_matches = verify_hash == *hashed_key;
+    let pwd_matches = bool::from(verify_hash.as_slice().ct_eq(hashed_key.as_slice()));
     pwd_matches.or_unauthorized("érvénytelen jelszó")?;
 
     Ok(String::from("sikeres rendszergazdai bejelentkezés"))

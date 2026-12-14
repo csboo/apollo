@@ -55,6 +55,7 @@ dependencies = [
  "dioxus-router",
  "gloo-timers 0.4.1",
  "humantime",
+ "subtle",
  "tokio",
  "uuid",
  "zeroize",

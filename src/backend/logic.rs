@@ -104,7 +104,7 @@ pub(super) mod state_save {
     }
 
     pub async fn decrypt_state(encrypted_path: impl AsRef<Path>, raw_pwd: &[u8]) -> Res<Vec<u8>> {
-        let mut salt = [0u8; 32];
+        let mut salt = [0u8; 16];
         let mut nonce = Nonce::<XChaCha20Poly1305>::default();
 
         let encrypted_path = encrypted_path.as_ref();
