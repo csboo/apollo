@@ -30,7 +30,6 @@ dioxus-router = "0.7"
 [features]
 default = ["web"]
 web = ["dioxus/web", "dep:gloo-timers"]
-desktop = ["dioxus/desktop", "dep:tokio"]
 # desktop = ["dioxus/desktop"]
 # mobile = ["dioxus/mobile"]
 server = [

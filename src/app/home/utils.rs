@@ -32,6 +32,10 @@ pub fn parse_puzzle_csv(csv_text: &str, toast_api: Toasts) -> PuzzleSolutions {
             volte = true;
             continue;
         };
+        if solution.trim().is_empty() {
+            volte = true;
+            continue;
+        }
         let Some(value) = record.get(2) else {
             // warn!("invalid 'value' field in CSV row: {:?}", &record);
             volte = true;
