@@ -10,9 +10,9 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  TIP_RELEASE: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
+  # TIP_RELEASE: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
   TAG_RELEASE: ${{ github.ref_type == 'tag' }}
-  tip_release_path: release-artifacts/RELEASE.md
+  # tip_release_path: release-artifacts/RELEASE.md
 
 jobs:
   check-test-build:
@@ -99,42 +99,42 @@ jobs:
           files: release-artifacts/*
           prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') || contains(github.ref, 'rc') }}
 
-  tip-release:
-    name: Release tip on push to main
-    runs-on: ubuntu-slim
-    # note: can't reuse env.TIP_RELEASE, GHA is stupid
-    if: github.event_name == 'push' && github.ref_name == 'main'
-    needs: check-test-build
+  # tip-release:
+  #   name: Release tip on push to main
+  #   runs-on: ubuntu-slim
+  #   # note: can't reuse env.TIP_RELEASE, GHA is stupid
+  #   if: github.event_name == 'push' && github.ref_name == 'main'
+  #   needs: check-test-build
 
-    permissions:
-      contents: write
+  #   permissions:
+  #     contents: write
 
-    steps:
-      - uses: actions/checkout@v7
-      - name: Download prebuilt artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: release-artifacts
-          merge-multiple: true
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - name: Download prebuilt artifacts
+  #       uses: actions/download-artifact@v8
+  #       with:
+  #         path: release-artifacts
+  #         merge-multiple: true
 
-      - name: Generate release notes
-        run: |
-          tree release-artifacts/
-          echo "From commit: $(git rev-parse --short HEAD)" > ${{ env.tip_release_path }}
-          echo "Generated on: $(date -u +"%Y-%m-%d %H:%M") UTC" >> ${{ env.tip_release_path }}
-          cat ${{ env.tip_release_path }}
+  #     - name: Generate release notes
+  #       run: |
+  #         tree release-artifacts/
+  #         echo "From commit: $(git rev-parse --short HEAD)" > ${{ env.tip_release_path }}
+  #         echo "Generated on: $(date -u +"%Y-%m-%d %H:%M") UTC" >> ${{ env.tip_release_path }}
+  #         cat ${{ env.tip_release_path }}
 
-      - name: Update the tip tag
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag --force tip && git push --force origin tag tip
+  #     - name: Update the tip tag
+  #       run: |
+  #         git config user.name "github-actions[bot]"
+  #         git config user.email "github-actions[bot]@users.noreply.github.com"
+  #         git tag --force tip && git push --force origin tag tip
 
-      - name: Update the draft tip release
-        uses: softprops/action-gh-release@v3
-        with:
-          name: Tip Build
-          tag_name: tip
-          prerelease: true
-          files: release-artifacts/*
-          body_path: ${{ env.tip_release_path }}
+  #     - name: Update the draft tip release
+  #       uses: softprops/action-gh-release@v3
+  #       with:
+  #         name: Tip Build
+  #         tag_name: tip
+  #         prerelease: true
+  #         files: release-artifacts/*
+  #         body_path: ${{ env.tip_release_path }}
