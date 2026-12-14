@@ -92,7 +92,7 @@ jobs:
         run: tree release-artifacts # beautiful!
 
       - name: Create a GitHub release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           # draft: true
           generate_release_notes: true
