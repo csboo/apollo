@@ -198,6 +198,7 @@ PORT=${PORT}
 IP="${escaped_ip}"
 APOLLO_EVENT_TITLE="${escaped_title}"
 APOLLO_STATE_PATH="${escaped_state}"
+DIOXUS_PUBLIC_PATH="${WORKING_DIR}"
 EOF
 chown root:root "${TEMP_ENV}"
 chmod 0600 "${TEMP_ENV}"
