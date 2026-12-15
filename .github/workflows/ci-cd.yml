@@ -5,6 +5,15 @@ on:
     branches: ["main"]
     tags: ["v*.*.*"]
   pull_request:
+    paths:
+      - "**.rs"
+      - ".github/workflows/**"
+      - "Cargo.*"
+      - "Dioxus.toml" # why does this file even exist?
+      - "Makefile"
+      - "deploy/*"
+      - "assets/*"
+      - "tailwind.css"
   workflow_call:
   workflow_dispatch:
     inputs:
