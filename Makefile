@@ -63,21 +63,27 @@ bundle: prepare-assets
 	rm -r ${dist_p} ${dx_c_p} || echo "deleting cache, would bloat otherwise"
 	dx bundle --verbose --out-dir ${dist_p} ${profile-arg} ${dx-args}
 
+	cp -r deploy/apollo-deploy.env deploy/deploy-systemd.sh ${dist_p}
 	# rename `server` to include app name and optional extension
 	mv ${dist_p}/server ${dist_p}/apollo-server${bin_ext} || echo "same file, not moving"
 	# rename to include platform
-	tar -C ${dist_p} -cvf ${dist_p}/apollo-web-${TARGET}.tar apollo-server${bin_ext} public/
+	tar -C ${dist_p} -cvf ${dist_p}/apollo-web-${TARGET}.tar \
+		apollo-server${bin_ext} \
+		public/ \
+		apollo-deploy.env deploy-systemd.sh
+
 	tar -tf ${dist_p}/apollo-web-${TARGET}.tar
 
 server-build:
 	@echo 'probably `ulimit -n 1024`' # needed on my mac for sure
 	# NOTE: think of this command as a reference
 	cargo zigbuild --release --target x86_64-unknown-linux-musl --no-default-features --features server_state_save,web
-	cp target/x86_64-unknown-linux-musl/release/apollo apollo-server
+	cp target/x86_64-unknown-linux-musl/release/apollo apollo-server-x86_64-linux-musl
 
 clean:
 	rm .*-apollo-sid.cookie || echo 'no sid-cookies to delete'
 	rm apollo-state.cbor.encrypted || echo 'no default state-save to delete'
+	rm assets/tailwind.css || echo 'no generated tailwind styles exists'
 	cargo clean
 
 help list:

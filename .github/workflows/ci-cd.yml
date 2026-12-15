@@ -73,32 +73,19 @@ jobs:
         shell: bash
         run: make bundle TARGET=${{ matrix.target }} PROFILE=${{ env.BMODE }}
 
-      # note: should we only once upload `public/` ?
+      # TODO: only upload `public/` and `deploy/` once (upstream problem: https://github.com/DioxusLabs/dioxus/discussions/6262)
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
           name: apollo-web-${{ matrix.target }}
           path: target/dist/apollo-web-*.tar
 
-  package-deploy:
-    name: Package deployment files
-    runs-on: ubuntu-slim
-    if: github.ref_type == 'tag'
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Upload deployment archive
-        uses: actions/upload-artifact@v7
-        with:
-          name: apollo-deploy
-          path: apollo-deploy/
-
   tag-release:
     name: Release on tag push
     runs-on: ubuntu-slim
     # note: can't reuse env.TAG_RELEASE, GHA is stupid
     if: github.ref_type == 'tag'
-    needs: [check-test-build, package-deploy]
+    needs: check-test-build
     steps:
       - uses: actions/download-artifact@v8
         with:
