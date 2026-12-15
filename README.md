@@ -24,13 +24,15 @@ It's easy to set up as a host and just as intuitive to use as a contestant as we
 
 ## Deployment process
 
-1. The host obtains a Linux server binary and deploys it (see [systemd deployment](#systemd-deployment)).
+1. The host sets up the server
+   - for easy, assisted deployment see [linux systemd deployment](#linux-systemd-deployment).
+   - otherwise look at [`make help`](./Makefile), [`.env.example`] and [example systemd service] for inspiration
 2. Sets the `admin_password` (this will be used for encryption and authentication).
 3. Adds puzzles to the apollo event.
 
 And it's ready to take contestants, the hackathon can finally start!
 
-## Systemd deployment
+### Linux systemd deployment
 
 The deployer needs [`deploy/deploy-systemd.sh`](./deploy/deploy-systemd.sh), [`deploy/apollo-deploy.env`](./deploy/apollo-deploy.env), and the prebuilt `apollo-server` binary inside `deploy/`. The script creates the service account and systemd unit and installs the binary. It requires Bash and a running systemd host; run it as root:
 
@@ -89,6 +91,7 @@ Definitely try to read the code and see whether you can understand it, we strive
 [`Certbot`]: https://certbot.eff.org/
 [`nginx`]: https://nginx.org/en/
 [`traefik`]: https://doc.traefik.io/traefik/
+[example systemd service]: ./apollo-example.service
 [@csboo]: https://github.com/csboo
 [@jarjk]: https://github.com/jarjk
 [@xou]: https://yoursit.ee/xou

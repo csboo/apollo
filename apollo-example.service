@@ -1,0 +1,16 @@
+# NOTE: it's truly just an example, for assisted systemd deployment see deploy/deploy-systemd.sh, README#linux-systemd-deployment
+[unit]
+Description=Apollo fullstack server
+Documentation=https://github.com/csboo/apollo
+After=network-online.target
+
+[Service]
+User=apollo
+Group=apollo
+WorkingDirectory=/srv/apollo
+ExecStart=/usr/local/bin/apollo
+EnvironmentFile=/etc/apollo/apollo.env
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
