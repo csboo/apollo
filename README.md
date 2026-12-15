@@ -34,34 +34,43 @@ And it's ready to take contestants, the hackathon can finally start!
 
 ### Linux systemd deployment
 
-The deployer needs [`deploy/deploy-systemd.sh`](./deploy/deploy-systemd.sh), [`deploy/apollo-deploy.env`](./deploy/apollo-deploy.env), and the prebuilt `apollo-server` binary inside `deploy/`. The script creates the service account and systemd unit and installs the binary. It requires Bash and a running systemd host; run it as root:
+#### 1. Get an app bundle
+
+- from a [github release](https://github.com/csboo/apollo/releases/latest) (eg: `apollo-web-x86_64-unknown-linux-musl.tar`) and untar it: `tar -xvf <your-bundle.tar>`
+- building locally: eg: `make bundle PROFILE=release` (see `make help` for all options)
+
+now you have a dir that contains:
+- the backend binary: `apollo-server`
+- the web-ui: `public/`
+- the env file: [`apollo-deploy.env`] 
+- and the [deploy script]
+
+### 2. Run the [deploy script]
+This script creates the service user-account, the systemd service and installs the binary.
+It requires Bash; run it as root:
 
 ```sh
-sudo ./deploy/deploy-systemd.sh
+sudo ./deploy-systemd.sh
 ```
 
-Tagged releases include an `apollo-deploy.zip` asset containing the `deploy/` folder.
+All deployer settings are in [`apollo-deploy.env`], including install paths, service user-account, restart policy, and Apollo's configs, namely the port, bind address, event title, and state path. The script prints the full configuration and asks for explicit confirmation before making system changes. It generates the systemd unit and runtime environment file from this config on every deployment, so edit this file and redeploy to change settings. The default configuration binds to localhost. Use `-h` or `--help` to show the script usage.
 
-The x64 Linux bundle is named `apollo-web-x86_64-unknown-linux-musl.tar` and contains the server as `apollo-server`. After unzipping the deployment archive and extracting the Linux bundle, copy `apollo-server` into the `deploy/` folder. The deployment config already points to that filename.
+The app's state is stored in `/var/lib/apollo` by default. The installer writes the files but does not call systemd; after success it prints the command to reload systemd and start Apollo. Use `sudo systemctl status apollo` to inspect it, and `sudo journalctl -u apollo -f` to follow its logs. Set the initial admin password through the web-app's admin page after it starts. Configure HTTPS before making the service reachable beyond localhost.
 
-All deployer settings are in [`deploy/apollo-deploy.env`](./deploy/apollo-deploy.env), including install paths, service account, restart policy, and Apollo's port, bind address, event title, and state path. The script prints the full configuration and asks for an explicit `y` confirmation before making system changes. It generates the systemd unit and runtime environment file from this config on every deployment, so edit this file and redeploy to change settings. The default configuration binds to localhost. Use `-h` or `--help` to show the script usage.
+> [!note]
+> As a host pay attention to security and make sure to use `https`, as your hackathon contestants might have success cheating otherwise. Also, cookies do **not** work outside of `localhost` without `https`.
 
-The app's state is stored in `/var/lib/apollo` by default. The installer writes the files but does not call systemd; after success it prints the command to reload systemd and start Apollo. Use `sudo systemctl status apollo` to inspect it, and `sudo journalctl -u apollo -f` to follow its logs. Set the initial admin password through the app after it starts. Configure HTTPS before making the service reachable beyond localhost.
+> [!tip]
+> [`Certbot`] can help you get `https` easily.
+
+> [!note]
+> No rate-limiting is implemented, and anyway in general, it's advisable to put `apollo` behind a reverse-proxy, eg: [`nginx`] or [`traefik`].
 
 ## Security
 
 - We use [`Argon2`] for password-hashing.
 - Puzzle solutions are also stored as [`Argon2`] hashes (not raw plaintext).
 - State saving is encrypted with [`chacha20poly1305`] (based on [this great guide])
-
-> [!note]
-> As a host pay attention to security and make sure to use `https`, as your hackathon contestants might have success cheating otherwise.
-
-> [!tip]
-> [`Certbot`] can help you out getting `https` easily.
-
-> [!note]
-> No rate-limiting is implemented, and anyway in general, it's advisable to put `apollo` behind a reverse-proxy, eg: [`nginx`] or [`traefik`].
 
 ## About
 
@@ -91,6 +100,8 @@ Definitely try to read the code and see whether you can understand it, we strive
 [`Certbot`]: https://certbot.eff.org/
 [`nginx`]: https://nginx.org/en/
 [`traefik`]: https://doc.traefik.io/traefik/
+[deploy script]: ./deploy/deploy-systemd.sh
+[`apollo-deploy.env`]: ./deploy/apollo-deploy.env
 [example systemd service]: ./apollo-example.service
 [@csboo]: https://github.com/csboo
 [@jarjk]: https://github.com/jarjk
