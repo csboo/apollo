@@ -24,11 +24,27 @@ It's easy to set up as a host and just as intuitive to use as a contestant as we
 
 ## Deployment process
 
-1. The host sets up the server (see [`make help`](./Makefile), [`.env.example`] and [example systemd service]).
+1. The host obtains a Linux server binary and deploys it (see [systemd deployment](#systemd-deployment)).
 2. Sets the `admin_password` (this will be used for encryption and authentication).
 3. Adds puzzles to the apollo event.
 
 And it's ready to take contestants, the hackathon can finally start!
+
+## Systemd deployment
+
+The deployer needs [`deploy/deploy-systemd.sh`](./deploy/deploy-systemd.sh), [`deploy/apollo-deploy.env`](./deploy/apollo-deploy.env), and the prebuilt `apollo-server` binary inside `deploy/`. The script creates the service account and systemd unit and installs the binary. It requires Bash and a running systemd host; run it as root:
+
+```sh
+sudo ./deploy/deploy-systemd.sh
+```
+
+Tagged releases include an `apollo-deploy.zip` asset containing the `deploy/` folder.
+
+The x64 Linux bundle is named `apollo-web-x86_64-unknown-linux-musl.tar` and contains the server as `apollo-server`. After unzipping the deployment archive and extracting the Linux bundle, copy `apollo-server` into the `deploy/` folder. The deployment config already points to that filename.
+
+All deployer settings are in [`deploy/apollo-deploy.env`](./deploy/apollo-deploy.env), including install paths, service account, restart policy, and Apollo's port, bind address, event title, and state path. The script prints the full configuration and asks for an explicit `y` confirmation before making system changes. It generates the systemd unit and runtime environment file from this config on every deployment, so edit this file and redeploy to change settings. The default configuration binds to localhost. Use `-h` or `--help` to show the script usage.
+
+The app's state is stored in `/var/lib/apollo` by default. The installer writes the files but does not call systemd; after success it prints the command to reload systemd and start Apollo. Use `sudo systemctl status apollo` to inspect it, and `sudo journalctl -u apollo -f` to follow its logs. Set the initial admin password through the app after it starts. Configure HTTPS before making the service reachable beyond localhost.
 
 ## Security
 
@@ -73,7 +89,6 @@ Definitely try to read the code and see whether you can understand it, we strive
 [`Certbot`]: https://certbot.eff.org/
 [`nginx`]: https://nginx.org/en/
 [`traefik`]: https://doc.traefik.io/traefik/
-[example systemd service]: ./apollo-example.service
 [@csboo]: https://github.com/csboo
 [@jarjk]: https://github.com/jarjk
 [@xou]: https://yoursit.ee/xou

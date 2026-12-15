@@ -80,12 +80,28 @@ jobs:
           name: apollo-web-${{ matrix.target }}
           path: target/dist/apollo-web-*.tar
 
+  package-deploy:
+    name: Package deployment files
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create deployment archive
+        run: zip -r apollo-deploy.zip deploy
+
+      - name: Upload deployment archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: apollo-deploy
+          path: apollo-deploy.zip
+
   tag-release:
     name: Release on tag push
     runs-on: ubuntu-slim
     # note: can't reuse env.TAG_RELEASE, GHA is stupid
     if: github.ref_type == 'tag'
-    needs: check-test-build
+    needs: [check-test-build, package-deploy]
     steps:
       - uses: actions/download-artifact@v8
         with:

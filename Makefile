@@ -72,8 +72,8 @@ bundle: prepare-assets
 server-build:
 	@echo 'probably `ulimit -n 1024`' # needed on my mac for sure
 	# NOTE: think of this command as a reference
-	cargo zigbuild --release --target x86_64-unknown-linux-gnu --no-default-features --features server_state_save,web
-	cp target/x86_64-unknown-linux-gnu/release/apollo apollo-server-x64-linux-gnu
+	cargo zigbuild --release --target x86_64-unknown-linux-musl --no-default-features --features server_state_save,web
+	cp target/x86_64-unknown-linux-musl/release/apollo apollo-server
 
 clean:
 	rm .*-apollo-sid.cookie || echo 'no sid-cookies to delete'
@@ -92,5 +92,5 @@ help list:
 	@echo "fmt-check: verify formatting (hopefully without modifying files)"
 	@echo "strict-check: all checks from above"
 	@echo "bundle [TARGET=, PROFILE=debug|release]: bundle apollo for the web"
-	@echo "server-build: cross-compile server binary in release mode for x64-linux-gnu"
+	@echo "server-build: cross-compile server binary in release mode for x64-linux-musl"
 	@echo "clean: clean target"
