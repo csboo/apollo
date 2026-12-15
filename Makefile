@@ -19,6 +19,11 @@ ifeq (${PROFILE},release)
 profile-arg:=--release
 endif
 
+strict-check-targets := check clippy fmt-check
+ifeq (${PROFILE},release)
+strict-check-targets := check clippy fmt-check check-all clippy-all
+endif
+
 default: serve
 
 prepare-assets:
@@ -55,9 +60,10 @@ format fmt:
 
 fmt-check format-check:
 	cargo fmt --all --check --verbose
-	dx fmt --check --verbose || echo "dx fmt isn't quite stable yet, don't worry much about it"
+	# WARN: makes changes even with --check
+	# dx fmt --check --verbose || echo "dx fmt isn't quite stable yet, don't worry much about it"
 
-strict-check: check check-all clippy clippy-all fmt-check
+strict-check: ${strict-check-targets}
 
 bundle: prepare-assets
 	rm -r ${dist_p} ${dx_c_p} || echo "deleting cache, would bloat otherwise"
@@ -96,7 +102,7 @@ help list:
 	@echo "clippy-all: same, with all reasonable feature-combinations"
 	@echo "format|fmt: format code (rsx macros as well)"
 	@echo "fmt-check: verify formatting (hopefully without modifying files)"
-	@echo "strict-check: all checks from above"
+	@echo "strict-check [TARGET=, PROFILE=debug|release]: checks from above, '*-all' only included if PROFILE=release"
 	@echo "bundle [TARGET=, PROFILE=debug|release]: bundle apollo for the web"
 	@echo "server-build: cross-compile server binary in release mode for x64-linux-musl"
 	@echo "clean: clean target"

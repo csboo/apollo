@@ -62,13 +62,6 @@ jobs:
       - name: install rust target
         run: rustup target add ${{ matrix.target }} wasm32-unknown-unknown
 
-      - name: Check for compilation errors, code quality with clippy, formatting with each reasonable combination of features
-        run: make strict-check TARGET=${{ matrix.target }}
-
-      # TODO: write tests...
-      # - name: Run tests with each reasonable combination of features
-      #   run: cargo hack test ${{ env.CARGO_HACK_FEAT_ARGS }} --target ${{ matrix.target }} --verbose
-
       - name: Set build mode
         shell: bash
         run: |
@@ -77,6 +70,13 @@ jobs:
           else
             echo "BMODE=debug">>"$GITHUB_ENV"
           fi
+
+      - name: Check for compilation errors, code quality with clippy, formatting with each reasonable combination of features
+        run: make strict-check TARGET=${{ matrix.target }} PROFILE=${{ env.BMODE }}
+
+      # TODO: write tests...
+      # - name: Run tests with each reasonable combination of features
+      #   run: cargo hack test ${{ env.CARGO_HACK_FEAT_ARGS }} --target ${{ matrix.target }} --verbose
 
       - name: Build in ${{env.BMODE}} mode and prepare artifacts
         shell: bash
