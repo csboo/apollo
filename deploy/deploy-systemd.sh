@@ -35,6 +35,12 @@ cleanup() {
     [[ -z "${TEMP_ENV}" ]] || rm -f -- "${TEMP_ENV}"
 }
 
+if ! [ -d /run/systemd/system ]; then
+    printf "ERROR: this system is supposedly not linux with systemd, the only setup this script supports\n" >&2
+    printf "NOTE:  if this recognition is false, delete this check manually\n" >&2
+    exit 1
+fi
+
 TEMP_BINARY=""
 TEMP_UNIT=""
 TEMP_ENV=""
