@@ -25,8 +25,22 @@ pub fn App() -> Element {
         document::Link { rel: "stylesheet", href: DX_CSS }
         document::Link { rel: "stylesheet", href: MAIN_CSS }
 
-        ToastProvider {
-            Router::<ApolloRoutes> {}
+        // main.css body: margin 20px * 2 = 40px
+        div { class: "flex min-h-[calc(100vh-40px)] flex-col",
+
+            main { class: "flex-1",
+                ToastProvider { Router::<ApolloRoutes> {} }
+            }
+
+            footer { class: "text-center text-xs font-serif opacity-70 hover:opacity-100",
+                "Run by "
+                a {
+                    class: "underline underline-offset-2",
+                    target: "_blank",
+                    href: "https://github.com/csboo/apollo",
+                    "Apollo"
+                }
+            }
         }
     }
 }
