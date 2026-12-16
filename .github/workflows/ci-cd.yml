@@ -41,6 +41,7 @@ jobs:
           - { os: "windows-latest", target: "x86_64-pc-windows-msvc" }
 
     runs-on: ${{ matrix.os }}
+    if: github.event.pull_request.draft == false
 
     steps:
       - uses: actions/checkout@v7
