@@ -1,5 +1,5 @@
 # NOTE: it's truly just an example, for assisted systemd deployment see deploy/deploy-systemd.sh, README#linux-systemd-deployment
-[unit]
+[Unit]
 Description=Apollo fullstack server
 Documentation=https://github.com/csboo/apollo
 After=network-online.target
