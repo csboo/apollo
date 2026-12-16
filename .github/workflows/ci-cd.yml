@@ -5,6 +5,15 @@ on:
     branches: ["main"]
     tags: ["v*.*.*"]
   pull_request:
+    paths:
+      - "**.rs"
+      - ".github/workflows/**"
+      - "Cargo.*"
+      - "Dioxus.toml" # why does this file even exist?
+      - "Makefile"
+      - "deploy/*"
+      - "assets/*"
+      - "tailwind.css"
   workflow_call:
   workflow_dispatch:
     inputs:
@@ -32,6 +41,7 @@ jobs:
           - { os: "windows-latest", target: "x86_64-pc-windows-msvc" }
 
     runs-on: ${{ matrix.os }}
+    if: github.event.pull_request.draft == false
 
     steps:
       - uses: actions/checkout@v7
@@ -53,13 +63,6 @@ jobs:
       - name: install rust target
         run: rustup target add ${{ matrix.target }} wasm32-unknown-unknown
 
-      - name: Check for compilation errors, code quality with clippy, formatting with each reasonable combination of features
-        run: make strict-check TARGET=${{ matrix.target }}
-
-      # TODO: write tests...
-      # - name: Run tests with each reasonable combination of features
-      #   run: cargo hack test ${{ env.CARGO_HACK_FEAT_ARGS }} --target ${{ matrix.target }} --verbose
-
       - name: Set build mode
         shell: bash
         run: |
@@ -69,11 +72,18 @@ jobs:
             echo "BMODE=debug">>"$GITHUB_ENV"
           fi
 
+      - name: Check for compilation errors, code quality with clippy, formatting with each reasonable combination of features
+        run: make strict-check TARGET=${{ matrix.target }} PROFILE=${{ env.BMODE }}
+
+      # TODO: write tests...
+      # - name: Run tests with each reasonable combination of features
+      #   run: cargo hack test ${{ env.CARGO_HACK_FEAT_ARGS }} --target ${{ matrix.target }} --verbose
+
       - name: Build in ${{env.BMODE}} mode and prepare artifacts
         shell: bash
         run: make bundle TARGET=${{ matrix.target }} PROFILE=${{ env.BMODE }}
 
-      # note: should we only once upload `public/` ?
+      # TODO: only upload `public/` and `deploy/` once (upstream problem: https://github.com/DioxusLabs/dioxus/discussions/6262)
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:

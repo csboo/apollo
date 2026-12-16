@@ -1,17 +1,10 @@
-# Apollo
+# <img src="assets/favicon.svg" style="padding-right:8px" title="Apollo logo" alt="finding the hidden treasure" width="32"> Apollo
+
 
 ## Description
 
 `Apollo` is a web-app, that helps with hackathon management.
 It's easy to set up as a host and just as intuitive to use as a contestant as well.
-
-## Deployment process
-
-1. The host sets up the server (see [`make help`](./Makefile) and [`.env.example`]).
-2. Sets the `admin_password` (this will be used for encryption and authentication).
-3. Adds puzzles to the apollo event.
-
-And it's ready to take contestants, the hackathon can finally start!
 
 ## During the hackathon
 
@@ -25,9 +18,53 @@ And it's ready to take contestants, the hackathon can finally start!
 
 - Simplicity.
 - State saving: to disk
-- Customisability: see [`.env.example`], future admin interface
+- Customisability: see [`.env.example`], admin interface at `/admin`
 - Intuitive design: eg. session cookies
 - Strong security: [see details and common pitfalls to watch out for](#Security).
+
+## Deployment process
+
+1. The host sets up the server
+   - for easy, assisted deployment see [linux systemd deployment](#linux-systemd-deployment).
+   - otherwise look at [`make help`](./Makefile), [`.env.example`] and [example systemd service] for inspiration
+2. Sets the `admin_password` (this will be used for encryption and authentication).
+3. Adds puzzles to the apollo event.
+
+And it's ready to take contestants, the hackathon can finally start!
+
+### Linux systemd deployment
+
+#### 1. Get an app bundle
+
+- from a [github release](https://github.com/csboo/apollo/releases/latest) (eg: `apollo-web-x86_64-unknown-linux-musl.tar`) and untar it: `tar -xvf <your-bundle.tar>`
+- building locally: eg: `make bundle PROFILE=release` (see `make help` for all options)
+
+now you have a dir that contains:
+- the backend binary: `apollo-server`
+- the web-ui: `public/`
+- the env file: [`apollo-deploy.env`] 
+- and the [deploy script]
+
+### 2. Run the [deploy script]
+This script creates the service user-account, the systemd service and installs the binary.
+It requires Bash; run it as root:
+
+```sh
+sudo ./deploy-systemd.sh
+```
+
+All deployer settings are in [`apollo-deploy.env`], including install paths, service user-account, restart policy, and Apollo's configs, namely the port, bind address, event title, and state path. The script prints the full configuration and asks for explicit confirmation before making system changes. It generates the systemd unit and runtime environment file from this config on every deployment, so edit this file and redeploy to change settings. The default configuration binds to localhost. Use `-h` or `--help` to show the script usage.
+
+The app's state is stored in `/var/lib/apollo` by default. The installer writes the files but does not call systemd; after success it prints the command to reload systemd and start Apollo. Use `sudo systemctl status apollo` to inspect it, and `sudo journalctl -u apollo -f` to follow its logs. Set the initial admin password through the web-app's admin page after it starts. Configure HTTPS before making the service reachable beyond localhost.
+
+> [!note]
+> As a host pay attention to security and make sure to use `https`, as your hackathon contestants might have success cheating otherwise. Also, cookies do **not** work outside of `localhost` without `https`.
+
+> [!tip]
+> [`Certbot`] can help you get `https` easily.
+
+> [!note]
+> No rate-limiting is implemented, and anyway in general, it's advisable to put `apollo` behind a reverse-proxy, eg: [`nginx`] or [`traefik`].
 
 ## Security
 
@@ -35,18 +72,10 @@ And it's ready to take contestants, the hackathon can finally start!
 - Puzzle solutions are also stored as [`Argon2`] hashes (not raw plaintext).
 - State saving is encrypted with [`chacha20poly1305`] (based on [this great guide])
 
-> [!note]
-> As a host pay attention to security and make sure to use `https`, as your hackathon contestants might have success cheating otherwise.
-
-> [!tip]
-> [`Certbot`] might be able to help you out getting `https` work.
-
-> [!note]
-> No rate-limiting is implemented, and anyway in general, it's advisable to put `apollo` behind a reverse-proxy, eg: [`nginx`] or [`traefik`].
-
 ## About
 
 Development started in 2025 by [@csboo] and [@jarjk], two elder students of the [Lovassy László Gimnázium] to have a nice little manager for the famous in-house, annual hackathon: **Kódfejtő**.
+The great logo was designed by [@xou].
 
 ## Caveats (i.e. `apollo` is a WIP)
 
@@ -71,8 +100,12 @@ Definitely try to read the code and see whether you can understand it, we strive
 [`Certbot`]: https://certbot.eff.org/
 [`nginx`]: https://nginx.org/en/
 [`traefik`]: https://doc.traefik.io/traefik/
+[deploy script]: ./deploy/deploy-systemd.sh
+[`apollo-deploy.env`]: ./deploy/apollo-deploy.env
+[example systemd service]: ./apollo-example.service
 [@csboo]: https://github.com/csboo
 [@jarjk]: https://github.com/jarjk
+[@xou]: https://yoursit.ee/xou
 [Lovassy László Gimnázium]: https://web.lovassy.hu
 [open issues]: https://github.com/csboo/apollo/issues/
 [amazing rustbook]: https://doc.rust-lang.org/stable/book/

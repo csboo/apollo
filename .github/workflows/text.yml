@@ -6,16 +6,12 @@ name: text
 #   schedule:
 #     - cron: "00 18 * * *"
 on:
-  push:
-    branches: ["main"]
   pull_request:
-    branches: ["main"]
+    types: [opened, synchronize, reopened]
 
 jobs:
   textCheck:
     runs-on: ubuntu-slim
-    permissions:
-      issues: write # required for peter-evans/create-issue-from-file
     steps:
       - uses: actions/checkout@v7
 
@@ -28,10 +24,8 @@ jobs:
         with:
           fail: false
 
-      - name: Create Issue From File
+      - name: Comment broken links
         if: steps.lychee.outputs.exit_code != 0
-        uses: peter-evans/create-issue-from-file@v6
+        uses: marocchino/sticky-pull-request-comment@v2
         with:
-          title: Link Checker Report
-          content-filepath: ./lychee/out.md
-          labels: report, automated issue
+          path: lychee/out.md

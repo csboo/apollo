@@ -19,6 +19,11 @@ ifeq (${PROFILE},release)
 profile-arg:=--release
 endif
 
+strict-check-targets := check clippy fmt-check
+ifeq (${PROFILE},release)
+strict-check-targets := check clippy fmt-check check-all clippy-all
+endif
+
 default: serve
 
 prepare-assets:
@@ -55,29 +60,36 @@ format fmt:
 
 fmt-check format-check:
 	cargo fmt --all --check --verbose
-	dx fmt --check --verbose || echo "dx fmt isn't quite stable yet, don't worry much about it"
+	# WARN: makes changes even with --check
+	# dx fmt --check --verbose || echo "dx fmt isn't quite stable yet, don't worry much about it"
 
-strict-check: check check-all clippy clippy-all fmt-check
+strict-check: ${strict-check-targets}
 
 bundle: prepare-assets
 	rm -r ${dist_p} ${dx_c_p} || echo "deleting cache, would bloat otherwise"
 	dx bundle --verbose --out-dir ${dist_p} ${profile-arg} ${dx-args}
 
+	cp -r deploy/apollo-deploy.env deploy/deploy-systemd.sh ${dist_p}
 	# rename `server` to include app name and optional extension
 	mv ${dist_p}/server ${dist_p}/apollo-server${bin_ext} || echo "same file, not moving"
 	# rename to include platform
-	tar -C ${dist_p} -cvf ${dist_p}/apollo-web-${TARGET}.tar apollo-server${bin_ext} public/
+	tar -C ${dist_p} -cvf ${dist_p}/apollo-web-${TARGET}.tar \
+		apollo-server${bin_ext} \
+		public/ \
+		apollo-deploy.env deploy-systemd.sh
+
 	tar -tf ${dist_p}/apollo-web-${TARGET}.tar
 
 server-build:
 	@echo 'probably `ulimit -n 1024`' # needed on my mac for sure
 	# NOTE: think of this command as a reference
-	cargo zigbuild --release --target x86_64-unknown-linux-gnu --no-default-features --features server_state_save,web
-	cp target/x86_64-unknown-linux-gnu/release/apollo apollo-server-x64-linux-gnu
+	cargo zigbuild --release --target x86_64-unknown-linux-musl --no-default-features --features server_state_save,web
+	cp target/x86_64-unknown-linux-musl/release/apollo apollo-server-x86_64-linux-musl
 
 clean:
 	rm .*-apollo-sid.cookie || echo 'no sid-cookies to delete'
 	rm apollo-state.cbor.encrypted || echo 'no default state-save to delete'
+	rm assets/tailwind.css || echo 'no generated tailwind styles exists'
 	cargo clean
 
 help list:
@@ -90,7 +102,7 @@ help list:
 	@echo "clippy-all: same, with all reasonable feature-combinations"
 	@echo "format|fmt: format code (rsx macros as well)"
 	@echo "fmt-check: verify formatting (hopefully without modifying files)"
-	@echo "strict-check: all checks from above"
+	@echo "strict-check [TARGET=, PROFILE=debug|release]: checks from above, '*-all' only included if PROFILE=release"
 	@echo "bundle [TARGET=, PROFILE=debug|release]: bundle apollo for the web"
-	@echo "server-build: cross-compile server binary in release mode for x64-linux-gnu"
+	@echo "server-build: cross-compile server binary in release mode for x64-linux-musl"
 	@echo "clean: clean target"
