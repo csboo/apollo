@@ -46,7 +46,7 @@ now you have a dir that contains:
 - and the [deploy script]
 
 ### 2. Run the [deploy script]
-This script creates the service user-account, the systemd service and installs the binary.
+This script creates the service user-account, installs the server binary and the web UI (`public/` into `WORKING_DIR/UI_DIR_NAME`, owned by the service account), and sets up the systemd service.
 It requires Bash; run it as root:
 
 ```sh
