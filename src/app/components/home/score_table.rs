@@ -14,12 +14,17 @@ pub fn ScoreTable(
 ) -> Element {
     rsx! {
         table { class: "",
-            onclick: toggle_fullscreen,
-            cursor: "pointer",
             thead {
                 tr {
                     if !puzzles.read().is_empty() || !teams_state.read().is_empty() {
-                        th { class: "text-left h-[70px] pl-2", "." }
+                        th {
+                            a {
+                                class: "text-center h-[70px] px-2 text-sm font-semibold font-mono text-[#b8cdf8] hover:text-blue-100",
+                                target: "_blank",
+                                href: "/files",
+                                "get puzzles"
+                            }
+                        }
                         for (id, value) in puzzles.read().iter() {
                             th { class: "h-[70px]",
                                 span { class: "text-md",
@@ -47,6 +52,8 @@ pub fn ScoreTable(
                 }
             }
             tbody {
+                cursor: "pointer",
+                onclick: toggle_fullscreen,
                 for (team_name, solved) in teams_state.read().iter() {
                     tr {
                         td { class: "text-left pl-2 text-(--light) bg-(--dark2)", "{team_name}" }
