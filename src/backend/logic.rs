@@ -24,6 +24,14 @@ pub(super) static HASHED_PWD: OnceLock<Vec<u8>> = OnceLock::new();
 pub static INIT_PWD: LazyLock<String> = LazyLock::new(|| Uuid::new_v4().to_string());
 pub(super) static EVENT_TITLE: LazyLock<Result<String, env::VarError>> =
     LazyLock::new(|| env::var("APOLLO_EVENT_TITLE"));
+pub(super) static FILES_LINK: LazyLock<Option<String>> =
+    LazyLock::new(|| match env::var("APOLLO_FILES_LINK") {
+        Ok(value) if !value.is_empty() => Some(value),
+        _ => {
+            warn!("nincs beállítva a fájlszerver link (APOLLO_FILES_LINK)");
+            None
+        }
+    });
 
 /// check whether admin password was set
 pub(super) fn check_admin_pwd() -> Result<&'static Vec<u8>, HttpError> {

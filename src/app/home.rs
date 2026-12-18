@@ -27,6 +27,7 @@ pub fn Home() -> Element {
     let teams_state = use_signal(Vec::<(String, SolvedPuzzles)>::new);
     let puzzles = use_signal(Vec::<(PuzzleId, PuzzleValue)>::new);
     let title = use_signal(|| None::<String>);
+    let files_link = use_signal(|| None::<String>);
     let is_fullscreen = use_signal(|| false);
     let logout_alert = use_signal(|| false);
     let delete_alert = use_signal(|| false);
@@ -36,6 +37,7 @@ pub fn Home() -> Element {
     // side effect handlers
     hooks::check_auth(auth);
     hooks::load_title(title);
+    hooks::load_files_link(files_link);
     hooks::subscribe_stream(teams_state, puzzles);
 
     rsx! {
@@ -59,6 +61,7 @@ pub fn Home() -> Element {
                 home::ScoreTable {
                     puzzles: puzzles,
                     teams_state: teams_state,
+                    files_link,
                     toggle_fullscreen: actions::toggle_fullscreen(is_fullscreen),
                 }
             } // div: table-container
