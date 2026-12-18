@@ -16,6 +16,15 @@ pub fn load_title(mut title: Signal<Option<String>>) {
     });
 }
 
+pub fn load_files_link(mut files_link: Signal<Option<String>>) {
+    use_future(move || async move {
+        //TODO WARN
+        if let Ok(fetched_files_link) = crate::backend::endpoints::files_link().await {
+            files_link.set(Some(fetched_files_link));
+        };
+    });
+}
+
 pub fn check_auth(mut auth: Signal<AuthState>) {
     use_future(move || async move {
         if let Ok(name) = crate::backend::endpoints::auth_state().await {

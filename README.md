@@ -53,7 +53,7 @@ It requires Bash; run it as root:
 sudo ./deploy-systemd.sh
 ```
 
-All deployer settings are in [`apollo-deploy.env`], including install paths, service user-account, restart policy, and Apollo's configs, namely the port, bind address, event title, and state path. The script prints the full configuration and asks for explicit confirmation before making system changes. It generates the systemd unit and runtime environment file from this config on every deployment, so edit this file and redeploy to change settings. The default configuration binds to localhost. Use `-h` or `--help` to show the script usage.
+All deployer settings are in [`apollo-deploy.env`], including install paths, service user-account, restart policy, and Apollo's configs, namely the port, bind address, event title, state path, and optional files link. The script prints the full configuration and asks for explicit confirmation before making system changes. It generates the systemd unit and runtime environment file from this config on every deployment, so edit this file and redeploy to change settings. The default configuration binds to localhost. Use `-h` or `--help` to show the script usage.
 
 The app's state is stored in `/var/lib/apollo` by default. The installer writes the files but does not call systemd; after success it prints the command to reload systemd and start Apollo. Use `sudo systemctl status apollo` to inspect it, and `sudo journalctl -u apollo -f` to follow its logs. Set the initial admin password through the web-app's admin page after it starts. Configure HTTPS before making the service reachable beyond localhost.
 

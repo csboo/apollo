@@ -16,6 +16,14 @@ pub async fn event_title() -> Result<String> {
     Ok(EVENT_TITLE.clone()?)
 }
 
+#[get("/api/files_link")]
+pub async fn files_link() -> Result<String> {
+    match FILES_LINK.clone() {
+        None => HttpError::not_found("a fájlrendszer link nem lett beállítva")?,
+        Some(value) => Ok(value),
+    }
+}
+
 #[get("/api/contestant_ready")]
 pub async fn contestant_ready() -> Result<String, HttpError> {
     check_admin_pwd()?;
