@@ -72,7 +72,7 @@ while IFS= read -r line || [[ -n "${line}" ]]; do
     [[ -z "${CONFIG_SEEN[${key}]+x}" ]] || die "duplicate config key: ${key}"
 
     case "${key}" in
-        DEPLOY_BINARY|BINARY_INSTALL_DIR|BINARY_INSTALL_NAME|SYSTEMD_UNIT_DIR|CONFIG_DIR|ENV_FILE_NAME|SERVICE_NAME|SERVICE_DESCRIPTION|SERVICE_USER|SERVICE_GROUP|WORKING_DIR|STATE_DIR|STATE_FILE|PORT|IP|APOLLO_EVENT_TITLE|SERVICE_RESTART_POLICY)
+        DEPLOY_BINARY|BINARY_INSTALL_DIR|BINARY_INSTALL_NAME|SYSTEMD_UNIT_DIR|CONFIG_DIR|ENV_FILE_NAME|SERVICE_NAME|SERVICE_DESCRIPTION|SERVICE_USER|SERVICE_GROUP|WORKING_DIR|UI_DIR_NAME|STATE_DIR|STATE_FILE|PORT|IP|APOLLO_EVENT_TITLE|SERVICE_RESTART_POLICY)
             ;;
         *)
             die "unknown config key: ${key}"
@@ -91,7 +91,7 @@ while IFS= read -r line || [[ -n "${line}" ]]; do
     CONFIG_SEEN["${key}"]=1
 done < "${CONFIG_FILE}"
 
-required_keys=(DEPLOY_BINARY BINARY_INSTALL_DIR BINARY_INSTALL_NAME SYSTEMD_UNIT_DIR CONFIG_DIR ENV_FILE_NAME SERVICE_NAME SERVICE_DESCRIPTION SERVICE_USER SERVICE_GROUP WORKING_DIR STATE_DIR STATE_FILE PORT IP APOLLO_EVENT_TITLE SERVICE_RESTART_POLICY)
+required_keys=(DEPLOY_BINARY BINARY_INSTALL_DIR BINARY_INSTALL_NAME SYSTEMD_UNIT_DIR CONFIG_DIR ENV_FILE_NAME SERVICE_NAME SERVICE_DESCRIPTION SERVICE_USER SERVICE_GROUP WORKING_DIR UI_DIR_NAME STATE_DIR STATE_FILE PORT IP APOLLO_EVENT_TITLE SERVICE_RESTART_POLICY)
 for key in "${required_keys[@]}"; do
     [[ -n "${CONFIG_SEEN[${key}]+x}" ]] || die "required config key missing: ${key}"
 done
@@ -114,6 +114,7 @@ done
 [[ "${BINARY_INSTALL_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "invalid BINARY_INSTALL_NAME"
 [[ "${ENV_FILE_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "invalid ENV_FILE_NAME"
 [[ "${STATE_FILE}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "invalid STATE_FILE"
+[[ "${UI_DIR_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "invalid UI_DIR_NAME"
 [[ "${SERVICE_NAME}" =~ ^[A-Za-z0-9_.-]+\.service$ ]] || die "SERVICE_NAME must be a valid .service unit name without template markers"
 [[ -n "${SERVICE_DESCRIPTION}" ]] || die "SERVICE_DESCRIPTION cannot be empty"
 [[ "${SERVICE_DESCRIPTION}" != *$'\n'* && "${SERVICE_DESCRIPTION}" != *$'\r'* ]] || die "SERVICE_DESCRIPTION cannot contain line breaks"
@@ -131,12 +132,15 @@ BINARY_DEST="${BINARY_INSTALL_DIR}/${BINARY_INSTALL_NAME}"
 UNIT_DEST="${SYSTEMD_UNIT_DIR}/${SERVICE_NAME}"
 ENV_DEST="${CONFIG_DIR}/${ENV_FILE_NAME}"
 APOLLO_STATE_PATH="${STATE_DIR}/${STATE_FILE}"
+UI_SOURCE="${SCRIPT_DIR}/public"
+UI_DEST="${WORKING_DIR}/${UI_DIR_NAME}"
 
 [[ -f "${BINARY_SOURCE}" && -x "${BINARY_SOURCE}" ]] || die "server binary must exist and be executable: ${BINARY_SOURCE}"
+[[ -d "${UI_SOURCE}" ]] || die "UI source directory not found: ${UI_SOURCE}"
 [[ "$(uname -s)" == Linux ]] || die "this installer targets Linux systemd servers"
 ((EUID == 0)) || die "run as root (for example: sudo $0)"
 
-for command_name in install getent groupadd useradd nologin mktemp mv rm chown chmod dirname; do
+for command_name in install getent groupadd useradd nologin mktemp mv rm cp chown chmod dirname; do
     command -v "${command_name}" >/dev/null 2>&1 || die "required command not found: ${command_name}"
 done
 
@@ -157,6 +161,7 @@ printf '%s\n' \
     "  Description:          ${SERVICE_DESCRIPTION}" \
     "  Service account:      ${SERVICE_USER}:${SERVICE_GROUP}" \
     "  Working directory:    ${WORKING_DIR}" \
+    "  UI dir name:          ${UI_DIR_NAME}" \
     "  Runtime env file:     ${ENV_DEST} (will be generated from this config)" \
     "  State directory:      ${STATE_DIR}" \
     "  State file:           ${STATE_FILE}" \
@@ -181,6 +186,10 @@ fi
 install -d -o root -g root -m 0755 "${BINARY_INSTALL_DIR}" "${SYSTEMD_UNIT_DIR}" "${CONFIG_DIR}"
 install -d -o "${SERVICE_USER}" -g "${SERVICE_GROUP}" -m 0755 "${WORKING_DIR}" "${STATE_DIR}"
 
+install -d -o "${SERVICE_USER}" -g "${SERVICE_GROUP}" -m 0755 "${UI_DEST}"
+cp -R "${UI_SOURCE}/." "${UI_DEST}/"
+chown -R "${SERVICE_USER}:${SERVICE_GROUP}" "${UI_DEST}"
+
 TEMP_BINARY="$(mktemp "${BINARY_INSTALL_DIR}/.apollo.XXXXXX")"
 install -o root -g root -m 0755 "${BINARY_SOURCE}" "${TEMP_BINARY}"
 mv -f -- "${TEMP_BINARY}" "${BINARY_DEST}"
@@ -198,7 +207,7 @@ PORT=${PORT}
 IP="${escaped_ip}"
 APOLLO_EVENT_TITLE="${escaped_title}"
 APOLLO_STATE_PATH="${escaped_state}"
-DIOXUS_PUBLIC_PATH="${WORKING_DIR}"
+DIOXUS_PUBLIC_PATH="${UI_DEST}"
 EOF
 chown root:root "${TEMP_ENV}"
 chmod 0600 "${TEMP_ENV}"
@@ -234,5 +243,5 @@ TEMP_UNIT=""
 
 printf 'Apollo files installed successfully.\n'
 printf 'Runtime configuration: %s (generated from %s on each deployment).\n' "${ENV_DEST}" "${CONFIG_FILE}"
-printf 'To load the unit and start Apollo, run: sudo systemctl daemon-reload && sudo systemctl start %s\n' "${SERVICE_NAME}"
-printf 'Logs: journalctl -u %s -f\n' "${SERVICE_NAME}"
+printf 'To load the unit and start Apollo, run: `sudo systemctl daemon-reload && sudo systemctl start %s`\n' "${SERVICE_NAME}"
+printf 'Logs: `sudo journalctl -u %s -f`\n' "${SERVICE_NAME}"
