@@ -243,5 +243,5 @@ TEMP_UNIT=""
 
 printf 'Apollo files installed successfully.\n'
 printf 'Runtime configuration: %s (generated from %s on each deployment).\n' "${ENV_DEST}" "${CONFIG_FILE}"
-printf 'To load the unit and start Apollo, run: sudo systemctl daemon-reload && sudo systemctl start %s\n' "${SERVICE_NAME}"
-printf 'Logs: journalctl -u %s -f\n' "${SERVICE_NAME}"
+printf 'To load the unit and start Apollo, run: `sudo systemctl daemon-reload && sudo systemctl start %s`\n' "${SERVICE_NAME}"
+printf 'Logs: `sudo journalctl -u %s -f`\n' "${SERVICE_NAME}"
