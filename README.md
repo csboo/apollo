@@ -28,7 +28,12 @@ It's easy to set up as a host and just as intuitive to use as a contestant as we
    - for easy, assisted deployment see [linux systemd deployment](#linux-systemd-deployment).
    - otherwise look at [`make help`](./Makefile), [`.env.example`] and [example systemd service] for inspiration
 2. Sets the `admin_password` (this will be used for encryption and authentication).
-3. Adds puzzles to the apollo event.
+3. Adds puzzles to the apollo event. (using admin page under `/admin`)
+   - upload them one by one
+   - upload from .csv file, eg: [`secret-puzzles.csv`](./secret-puzzles.csv)
+      - **name**: `string`
+      - **solution**: `string`
+      - **value**: `unsigned int`
 
 And it's ready to take contestants, the hackathon can finally start!
 

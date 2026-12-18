@@ -1,9 +1,31 @@
-use std::time::Duration;
-
 use csv::ReaderBuilder;
+use dioxus::fullstack::serde::{self, Deserialize, Deserializer};
 use dioxus_primitives::toast::{ToastOptions, Toasts};
 
 use crate::backend::models::{Puzzle, PuzzleId, PuzzleSolutions, PuzzleValue, SolvedPuzzles};
+
+#[derive(Debug, Deserialize)]
+#[serde(crate = "dioxus::fullstack::serde")]
+struct PuzzleRecord {
+    #[serde(deserialize_with = "PuzzleRecord::deser_non_empty")]
+    name: String,
+    #[serde(deserialize_with = "PuzzleRecord::deser_non_empty")]
+    solution: String,
+    value: u32,
+}
+impl PuzzleRecord {
+    fn deser_non_empty<'de, D>(deserializer: D) -> Result<String, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        if value.trim().is_empty() {
+            Err(serde::de::Error::custom("this value can't be empty"))
+        } else {
+            Ok(value)
+        }
+    }
+}
 
 pub fn parse_puzzle_csv(csv_text: &str, toast_api: Toasts) -> PuzzleSolutions {
     let mut rdr = ReaderBuilder::new()
@@ -13,48 +35,22 @@ pub fn parse_puzzle_csv(csv_text: &str, toast_api: Toasts) -> PuzzleSolutions {
     let mut puzzles = PuzzleSolutions::new();
     let mut volte = false;
 
-    for result in rdr.records() {
-        let record = match result {
+    for result in rdr.deserialize() {
+        let record: PuzzleRecord = match result {
             Ok(r) => r,
-            Err(_e) => {
-                // warn!("skipping invalid CSV row: {}", e);
+            Err(e) => {
+                dioxus::logger::tracing::warn!("skipping invalid CSV row: {e}");
                 volte = true;
                 continue;
             }
         };
-        let Some(id) = record.get(0) else {
-            // warn!("invalid 'id' field in CSV row: {:?}", &record); // TODO dont log value ever
-            volte = true;
-            continue;
-        };
-        let Some(solution) = record.get(1) else {
-            // warn!("invalid 'solution' field in CSV row: {:?}", &record);
-            volte = true;
-            continue;
-        };
-        if solution.trim().is_empty() {
-            volte = true;
-            continue;
-        }
-        let Some(value) = record.get(2) else {
-            // warn!("invalid 'value' field in CSV row: {:?}", &record);
-            volte = true;
-            continue;
-        };
-        let Ok(value_num) = value.parse::<u32>() else {
-            // warn!(
-            //     "value of field 'value' is not a number in CSV row: {:?}",
-            //     &record
-            // );
-            volte = true;
-            continue;
-        };
+        // if record.name.is_empty() || record.solution.is_
 
         puzzles.insert(
-            id.into(),
+            record.name,
             Puzzle {
-                solution: solution.into(),
-                value: value_num,
+                solution: record.solution,
+                value: record.value,
             },
         );
     }
@@ -76,7 +72,7 @@ macro_rules! gen_toast {
                 $title.to_string(),
                 ToastOptions::new()
                     .description(text)
-                    .duration(Duration::from_secs($timeout))
+                    .duration(std::time::Duration::from_secs($timeout))
                     .permanent(false),
             );
         }
