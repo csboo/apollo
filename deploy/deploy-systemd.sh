@@ -72,7 +72,7 @@ while IFS= read -r line || [[ -n "${line}" ]]; do
     [[ -z "${CONFIG_SEEN[${key}]+x}" ]] || die "duplicate config key: ${key}"
 
     case "${key}" in
-        DEPLOY_BINARY|BINARY_INSTALL_DIR|BINARY_INSTALL_NAME|SYSTEMD_UNIT_DIR|CONFIG_DIR|ENV_FILE_NAME|SERVICE_NAME|SERVICE_DESCRIPTION|SERVICE_USER|SERVICE_GROUP|WORKING_DIR|UI_DIR_NAME|STATE_DIR|STATE_FILE|PORT|IP|APOLLO_EVENT_TITLE|SERVICE_RESTART_POLICY)
+        DEPLOY_BINARY|BINARY_INSTALL_DIR|BINARY_INSTALL_NAME|SYSTEMD_UNIT_DIR|CONFIG_DIR|ENV_FILE_NAME|SERVICE_NAME|SERVICE_DESCRIPTION|SERVICE_USER|SERVICE_GROUP|WORKING_DIR|UI_DIR_NAME|STATE_DIR|STATE_FILE|PORT|IP|APOLLO_EVENT_TITLE|APOLLO_FILES_LINK|SERVICE_RESTART_POLICY)
             ;;
         *)
             die "unknown config key: ${key}"
@@ -168,6 +168,7 @@ printf '%s\n' \
     "  Port:                 ${PORT}" \
     "  Bind address:         ${IP}" \
     "  Event title:          ${APOLLO_EVENT_TITLE}" \
+    "  Files link:           ${APOLLO_FILES_LINK:-(not set)}" \
     "  Restart policy:       ${SERVICE_RESTART_POLICY}"
 printf '\nApply this configuration? Type y to continue [y/N]: '
 if ! IFS= read -r CONFIRMATION; then
@@ -209,6 +210,12 @@ APOLLO_EVENT_TITLE="${escaped_title}"
 APOLLO_STATE_PATH="${escaped_state}"
 DIOXUS_PUBLIC_PATH="${UI_DEST}"
 EOF
+# printf avoids shell-expanding `$`/backticks in URLs; heredocs don't re-scan escaped values.
+if [[ -n "${APOLLO_FILES_LINK}" ]]; then
+    escaped_files_link="${APOLLO_FILES_LINK//\\/\\\\}"
+    escaped_files_link="${escaped_files_link//\"/\\\"}"
+    printf 'APOLLO_FILES_LINK="%s"\n' "${escaped_files_link}" >> "${TEMP_ENV}"
+fi
 chown root:root "${TEMP_ENV}"
 chmod 0600 "${TEMP_ENV}"
 mv -f -- "${TEMP_ENV}" "${ENV_DEST}"

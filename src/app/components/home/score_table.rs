@@ -10,6 +10,7 @@ use crate::{
 pub fn ScoreTable(
     puzzles: Signal<Vec<(PuzzleId, PuzzleValue)>>,
     teams_state: Signal<Vec<(PuzzleId, SolvedPuzzles)>>,
+    files_link: Signal<Option<String>>,
     toggle_fullscreen: EventHandler<MouseEvent>,
 ) -> Element {
     rsx! {
@@ -18,11 +19,15 @@ pub fn ScoreTable(
                 tr {
                     if !puzzles.read().is_empty() || !teams_state.read().is_empty() {
                         th {
-                            a {
-                                class: "text-center h-[70px] px-2 text-sm font-semibold font-mono text-[#b8cdf8] hover:text-blue-100",
-                                target: "_blank",
-                                href: "/files",
-                                "get puzzles"
+                            if let Some(files_link_value) = files_link() {
+                                a {
+                                    class: "text-center h-[70px] px-2 text-sm font-semibold font-mono text-[#b8cdf8] hover:text-blue-100",
+                                    target: "_blank",
+                                    href: files_link_value,
+                                    "get puzzles"
+                                }
+                            } else {
+                                "."
                             }
                         }
                         for (id, value) in puzzles.read().iter() {
