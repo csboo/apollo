@@ -8,7 +8,6 @@ pub struct AuthState {
     pub(crate) init_password: String,
     pub(crate) password: String,
     pub(crate) joined: bool,
-    pub(crate) is_admin: bool,
 }
 
 impl AuthState {
@@ -20,30 +19,31 @@ impl AuthState {
         true
     }
     pub fn validate_password(&self, toast_api: Toasts) -> bool {
-        if self.is_admin && self.password.is_empty() {
+        if self.password.is_empty() {
             popup_error(toast_api, "A jelszó nem lehet üres");
             return false;
         }
         true
     }
     pub fn validate_init_password(&self, toast_api: Toasts) -> bool {
-        if self.is_admin && self.init_password.is_empty() {
+        if self.init_password.is_empty() {
             popup_error(toast_api, "A beállítási jelszó nem lehet üres");
             return false;
         }
         true
     }
 
-    pub fn validate(&self, toast_api: Toasts) -> bool {
-        if !self.validate_username(toast_api) {
-            return false;
-        };
-        if !self.validate_password(toast_api) {
-            return false;
-        };
+    // TODO more validation (everywhere)
+    // pub fn validate(&self, toast_api: Toasts) -> bool {
+    //     if !self.validate_username(toast_api) {
+    //         return false;
+    //     };
+    //     if !self.validate_password(toast_api) {
+    //         return false;
+    //     };
 
-        true
-    }
+    //     true
+    // }
     pub fn validate_admin(&self, toast_api: Toasts) -> bool {
         self.validate_init_password(toast_api) && self.validate_password(toast_api)
     }

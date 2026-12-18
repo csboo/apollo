@@ -12,27 +12,19 @@ use crate::{
     backend::models::{Puzzle, PuzzleSolutions},
 };
 
-// TODO could be handled better
-fn check_admin_username(username: String) -> bool {
-    // use std::env;
-    let admin_username = "admin";
-    username == admin_username
-}
-
 pub fn handle_user_join(
     mut auth: Signal<AuthState>,
     toast_api: Toasts,
 ) -> impl FnMut(Event<MouseData>) + 'static {
     move |_| {
         spawn(async move {
-            let u = auth.read().username.clone();
             if !auth.read().validate_username(toast_api) {
                 return;
             }
 
-            match crate::backend::endpoints::join(u.clone()).await {
+            match crate::backend::endpoints::join(auth().username).await {
                 Ok(_) => {
-                    popup_success(toast_api, format!("Üdv, {u}"));
+                    popup_success(toast_api, format!("Üdv, {}", auth.read().username));
                     auth.write().joined = true; // TODO auth.reset(_somefield)
                     auth.write().init_password = String::new();
                     auth.write().password = String::new();
@@ -49,19 +41,20 @@ pub fn handle_admin_join(
 ) -> impl FnMut(Event<MouseData>) + 'static {
     move |_| {
         spawn(async move {
+            if !auth.read().validate_password(toast_api) {
+                return;
+            }
+
             let should_have_initial = crate::backend::endpoints::contestant_ready().await.is_ok();
-            let res = if should_have_initial && auth.read().validate_password(toast_api) {
-                let auth_curr = auth.read().clone();
-                crate::backend::endpoints::admin_auth_state(auth_curr.password).await
-            } else
-            // If password is empty, don't proceed yet
-            if auth.read().validate_admin(toast_api) {
-                let auth_curr = auth.read().clone();
-                crate::backend::endpoints::set_passwd(auth_curr.init_password, auth_curr.password)
-                    .await
+            let res = if should_have_initial {
+                crate::backend::endpoints::admin_auth_state(auth().password).await
             } else {
-                HttpError::internal_server_error("brrr")
+                if !auth.read().validate_init_password(toast_api) {
+                    return;
+                }
+                crate::backend::endpoints::set_passwd(auth().init_password, auth().password).await
             };
+
             match res {
                 Ok(msg) => {
                     auth.write().joined = true;
@@ -185,8 +178,7 @@ pub fn toggle_fullscreen(
 ) -> impl FnMut(Event<MouseData>) + 'static {
     move |_| {
         trace!("fullscreen toggle called");
-        let fullscreen_current = *is_fullscreen.read();
-        is_fullscreen.set(!fullscreen_current);
+        is_fullscreen.set(!is_fullscreen());
     }
 }
 
